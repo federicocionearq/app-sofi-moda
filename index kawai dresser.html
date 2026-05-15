@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kawaii Dress Up ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --pink:#e066a0;--pink-light:#f9c6e0;--purple:#a56eff;--purple-light:#e8d8ff;
+  --bg:#fff6fb;--card:#ffffff;--border:#f0d0e8;--text:#3a2040;--muted:#8a6a80;
+  --radius:14px;--radius-sm:8px;
+  --shadow:0 4px 20px rgba(224,102,160,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── MISSION SCREEN ── */
+#mission-screen{
+  position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  background:#0008;backdrop-filter:blur(6px);
+}
+.mission-card{
+  background:#fff;border-radius:24px;padding:2.5rem 2rem;max-width:440px;width:92%;
+  text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.25);position:relative;overflow:hidden;
+}
+.mission-card::before{
+  content:'';position:absolute;inset:0;opacity:0.07;
+  background:repeating-linear-gradient(45deg,var(--pink) 0,var(--pink) 1px,transparent 1px,transparent 18px);
+}
+.mission-icon{font-size:72px;display:block;margin-bottom:0.5rem;line-height:1;position:relative}
+.mission-tagline{font-family:'Pacifico',cursive;font-size:13px;color:var(--pink);margin-bottom:0.25rem;letter-spacing:0.05em}
+.mission-title{font-size:26px;font-weight:800;color:var(--text);margin-bottom:0.5rem;position:relative}
+.mission-desc{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:1.25rem;position:relative}
+.hints-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:1.5rem;position:relative}
+.hint{background:var(--purple-light);color:var(--purple);font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px}
+.btn-primary{
+  background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border:none;
+  padding:13px 32px;border-radius:30px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;
+  cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;
+  box-shadow:0 6px 20px rgba(165,110,255,0.35);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(165,110,255,0.45)}
+.btn-primary:active{transform:scale(0.97)}
+.btn-shuffle{
+  background:none;border:1.5px solid var(--border);color:var(--muted);
+  padding:9px 20px;border-radius:20px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;margin-left:10px;transition:border-color 0.15s,color 0.15s;
+}
+.btn-shuffle:hover{border-color:var(--pink);color:var(--pink)}
+
+/* ── LAYOUT ── */
+header{
+  display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
+  background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;
+}
+.logo{font-family:'Pacifico',cursive;font-size:20px;color:var(--pink);letter-spacing:0.03em}
+.occ-badge{
+  display:flex;align-items:center;gap:6px;background:var(--pink-light);
+  color:var(--pink);font-size:13px;font-weight:700;padding:6px 14px;border-radius:20px;
+}
+.btn-new{
+  background:none;border:1.5px solid var(--border);color:var(--muted);padding:6px 14px;
+  border-radius:16px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:600;cursor:pointer;
+}
+.btn-new:hover{border-color:var(--pink);color:var(--pink)}
+
+.game-body{display:flex;height:calc(100vh - 57px)}
+
+/* ── LEFT PANEL ── */
+.panel-left{
+  width:210px;flex-shrink:0;background:var(--card);border-right:1px solid var(--border);
+  overflow-y:auto;padding:8px 0 16px;
+}
+.panel-left::-webkit-scrollbar{width:4px}
+.panel-left::-webkit-scrollbar-track{background:transparent}
+.panel-left::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+.sec-label{
+  font-size:10px;font-weight:800;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;
+  padding:10px 14px 5px;
+}
+.opt-row{display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 10px}
+
+.swatch{
+  width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;
+  transition:transform 0.1s,border-color 0.1s;flex-shrink:0;
+}
+.swatch:hover{transform:scale(1.15)}
+.swatch.active{border-color:var(--pink);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--pink)}
+
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);
+  cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;
+  transition:border-color 0.1s,transform 0.1s;position:relative;
+}
+.icon-btn:hover{border-color:var(--pink);transform:scale(1.07)}
+.icon-btn.active{border-color:var(--pink);border-width:2px;background:var(--pink-light);box-shadow:0 0 0 2px var(--pink-light)}
+.icon-btn .lbl{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted);white-space:nowrap;font-weight:600}
+
+.style-btn{
+  padding:4px 10px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);
+  font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;
+  transition:all 0.12s;
+}
+.style-btn:hover{border-color:var(--pink);color:var(--pink)}
+.style-btn.active{background:var(--pink);border-color:var(--pink);color:#fff}
+
+/* ── DOLL AREA ── */
+.doll-area{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.scene-svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.doll-wrap{position:relative;z-index:2;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.18))}
+
+/* ── RIGHT PANEL ── */
+.panel-right{
+  width:170px;flex-shrink:0;background:var(--card);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;padding:8px 0;overflow-y:auto;
+}
+.look-list{padding:0 12px;font-size:12px;color:var(--muted);line-height:1.8;flex:1}
+.look-item{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.look-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.btn-finalize{
+  margin:12px;background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;
+  border:none;padding:12px;border-radius:14px;font-family:'Nunito',sans-serif;
+  font-size:13px;font-weight:700;cursor:pointer;text-align:center;
+  transition:transform 0.15s,box-shadow 0.15s;box-shadow:0 4px 16px rgba(165,110,255,0.3);
+}
+.btn-finalize:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(165,110,255,0.4)}
+
+/* ── RESULT OVERLAY ── */
+#result-overlay{
+  position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
+  background:#0007;backdrop-filter:blur(4px);
+}
+#result-overlay.show{display:flex}
+.result-card{
+  background:#fff;border-radius:24px;padding:2rem 1.75rem;max-width:360px;width:92%;
+  text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.2);
+}
+.result-card h2{font-family:'Pacifico',cursive;font-size:22px;color:var(--pink);margin-bottom:0.25rem}
+.result-card p{font-size:13px;color:var(--muted);margin-bottom:1rem}
+.stars{font-size:32px;margin-bottom:0.75rem}
+.chips-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:1.25rem}
+.chip{font-size:11px;font-weight:700;padding:4px 12px;border-radius:14px}
+.chip.good{background:#e8f5e9;color:#2e7d32}
+.chip.bad{background:#fce4ec;color:#c62828}
+.doll-preview{margin:0 auto 1rem;display:block}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .panel-left,.panel-right{width:80px}
+  .sec-label{font-size:9px;padding:8px 6px 4px}
+  .opt-row{padding:0 4px 8px;gap:4px}
+  .icon-btn{width:32px;height:32px;font-size:16px}
+  .swatch{width:22px;height:22px}
+  .style-btn{font-size:10px;padding:3px 6px}
+  .logo{font-size:16px}
+  .occ-badge{font-size:11px;padding:4px 10px}
+  .look-list{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- MISSION SCREEN -->
+<div id="mission-screen">
+  <div class="mission-card">
+    <span class="mission-icon" id="m-icon">🎂</span>
+    <div class="mission-tagline">✨ Tu misión kawaii ✨</div>
+    <div class="mission-title" id="m-title">Cumpleaños</div>
+    <div class="mission-desc" id="m-desc">¡Hora de la fiesta! Outfit festivo y colorido.</div>
+    <div class="hints-row" id="m-hints"></div>
+    <div>
+      <button class="btn-primary" onclick="startGame()">¡Empezar a vestir! 🎀</button>
+      <button class="btn-shuffle" onclick="shuffleOcc()">↺ Otra ocasión</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT OVERLAY -->
+<div id="result-overlay">
+  <div class="result-card">
+    <div class="stars" id="r-stars">⭐⭐⭐</div>
+    <h2 id="r-title">¡Look perfecto!</h2>
+    <p id="r-desc">Tu outfit para Cumpleaños</p>
+    <div class="chips-row" id="r-chips"></div>
+    <button class="btn-primary" onclick="closeResult();goMission()">🎀 Nueva ocasión</button>
+    <br><br>
+    <button class="btn-shuffle" onclick="closeResult()">Seguir editando</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Kawaii Dresser ✨</div>
+  <div class="occ-badge"><span id="h-icon">🎂</span><span id="h-occ">Cumpleaños</span></div>
+  <button class="btn-new" onclick="goMission()">↩ Cambiar</button>
+</header>
+
+<!-- MAIN -->
+<div class="game-body">
+
+  <!-- LEFT -->
+  <div class="panel-left">
+    <div class="sec-label">Piel</div>
+    <div class="opt-row" id="skin-row"></div>
+
+    <div class="sec-label">Color pelo</div>
+    <div class="opt-row" id="haircolor-row"></div>
+
+    <div class="sec-label">Estilo pelo</div>
+    <div class="opt-row" id="hairstyle-row"></div>
+
+    <div class="sec-label">Ojos</div>
+    <div class="opt-row" id="eye-row"></div>
+
+    <div class="sec-label">Top / Vestido</div>
+    <div class="opt-row" id="top-row"></div>
+    <div class="opt-row" id="topcolor-row"></div>
+
+    <div class="sec-label">Bottom</div>
+    <div class="opt-row" id="bottom-row"></div>
+    <div class="opt-row" id="bottomcolor-row"></div>
+
+    <div class="sec-label">Campera / Abrigo</div>
+    <div class="opt-row" id="outer-row"></div>
+    <div class="opt-row" id="outercolor-row"></div>
+
+    <div class="sec-label">Zapatos</div>
+    <div class="opt-row" id="shoes-row"></div>
+    <div class="opt-row" id="shoescolor-row"></div>
+
+    <div class="sec-label">Accesorios</div>
+    <div class="opt-row" id="acc-row"></div>
+  </div>
+
+  <!-- DOLL -->
+  <div class="doll-area">
+    <svg class="scene-svg" id="scene-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="doll-wrap">
+      <svg id="doll-svg" width="220" height="400" viewBox="0 0 220 400" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="panel-right">
+    <div class="sec-label" style="padding:12px 12px 6px">Tu look</div>
+    <div class="look-list" id="look-list"></div>
+    <button class="btn-finalize" onclick="finalize()">✨ ¡Listo!<br>Ver resultado</button>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──
+const OCCASIONS=[
+  {id:'trabajo',label:'Trabajo',icon:'💼',desc:'Outfit profesional para la oficina. Elegante pero cómodo.',
+   hints:['Ropa formal','Colores neutros','Accesorios discretos','Taco bajo'],
+   scene(W,H){return`
+    <rect width="${W}" height="${H}" fill="#e8eaf6"/>
+    <rect x="0" y="${H*.62}" width="${W}" height="${H*.38}" fill="#b0b0c0"/>
+    <rect x="30" y="${H*.1}" width="${W*.22}" height="${H*.55}" rx="6" fill="#90caf9" opacity=".7"/>
+    <rect x="${W*.3}" y="${H*.18}" width="${W*.2}" height="${H*.47}" rx="6" fill="#90caf9" opacity=".55"/>
+    <rect x="${W*.6}" y="${H*.06}" width="${W*.28}" height="${H*.58}" rx="6" fill="#90caf9" opacity=".65"/>
+    <rect x="${W*.08}" y="${H*.62}" width="${W*.84}" height="${H*.04}" rx="2" fill="#7070a0"/>
+    <rect x="${W*.15}" y="${H*.65}" width="${W*.04}" height="${H*.35}" fill="#5d4037" opacity=".8"/>
+    <rect x="${W*.45}" y="${H*.64}" width="${W*.06}" height="${H*.36}" fill="#5d4037" opacity=".8"/>
+    <rect x="${W*.72}" y="${H*.63}" width="${W*.05}" height="${H*.37}" fill="#5d4037" opacity=".8"/>`}},
+  {id:'cumpleanos',label:'Cumpleaños',icon:'🎂',desc:'¡Hora de la fiesta! Outfit festivo y colorido.',
+   hints:['Colores vibrantes','Accesorios fun','Tacones','Bolso de fiesta'],
+   scene(W,H){return`
+    <rect width="${W}" height="${H}" fill="#fff8e1"/>
+    <circle cx="${W*.12}" cy="${H*.08}" r="22" fill="#f48fb1"/>
+    <circle cx="${W*.28}" cy="${H*.04}" r="14" fill="#ce93d8"/>
+    <circle cx="${W*.5}" cy="${H*.06}" r="18" fill="#80deea"/>
+    <circle cx="${W*.72}" cy="${H*.05}" r="22" fill="#ffcc02"/>
+    <circle cx="${W*.88}" cy="${H*.1}" r="16" fill="#ef9a9a"/>
+    <rect x="${W*.28}" y="${H*.15}" width="${W*.44}" height="${H*.38}" rx="10" fill="#fce4ec" stroke="#f48fb1" stroke-width="2.5"/>
+    <text x="${W*.5}" y="${H*.38}" text-anchor="middle" font-size="44" dominant-baseline="middle">🎂</text>
+    <rect x="0" y="${H*.72}" width="${W}" height="${H*.28}" fill="#fce4ec"/>
+    <rect x="${W*.08}" y="${H*.6}" width="${W*.84}" height="${H*.14}" rx="6" fill="#f48fb1" opacity=".6"/>
+    <rect x="${W*.04}" y="${H*.05}" width="${W*.035}" height="${H*.35}" fill="#ef9a9a" rx="3"/>
+    <ellipse cx="${W*.04}" cy="${H*.05}" rx="8" ry="8" fill="#ef9a9a"/>
+    <rect x="${W*.92}" y="${H*.04}" width="${W*.035}" height="${H*.37}" fill="#ce93d8" rx="3"/>
+    <ellipse cx="${W*.93}" cy="${H*.04}" rx="8" ry="8" fill="#ce93d8"/>`}},
+  {id:'casamiento',label:'Casamiento',icon:'💍',desc:'Look elegante y sofisticado para una boda.',
+   hints:['Vestido elegante','Colores pastel','Joyas finas','Tacones'],
+   scene(W,H){return`
+    <rect width="${W}" height="${H}" fill="#f9f7f4"/>
+    <rect x="${W*.18}" y="0" width="${W*.64}" height="${H*.68}" fill="#e8e0f0" opacity=".55" rx="6"/>
+    <rect x="${W*.3}" y="${H*.68}" width="${W*.4}" height="${H*.025}" fill="#c5cae9"/>
+    <rect x="${W*.04}" y="0" width="${W*.07}" height="${H*.82}" fill="#ede7f6" rx="3"/>
+    <rect x="${W*.89}" y="0" width="${W*.07}" height="${H*.82}" fill="#ede7f6" rx="3"/>
+    <ellipse cx="${W*.12}" cy="${H*.88}" rx="${W*.14}" ry="${H*.1}" fill="#a5d6a7" opacity=".5"/>
+    <ellipse cx="${W*.88}" cy="${H*.85}" rx="${W*.16}" ry="${H*.1}" fill="#a5d6a7" opacity=".4"/>
+    <text x="${W*.5}" y="${H*.38}" text-anchor="middle" font-size="48" dominant-baseline="middle">💐</text>
+    <rect x="0" y="${H*.8}" width="${W}" height="${H*.2}" fill="#efebe9"/>
+    <rect x="${W*.18}" y="${H*.69}" width="${W*.64}" height="${H*.12}" fill="#c5cae9" opacity=".35"/>`}},
+  {id:'playa',label:'Playa',icon:'🏖️',desc:'¡Sol, arena y mar! Traje de baño y accesorios de playa.',
+   hints:['Traje de baño','Lentes de sol','Sombrero','Bolso playero'],
+   scene(W,H){return`
+    <rect width="${W}" height="${H*.48}" fill="#87ceeb"/>
+    <rect x="0" y="${H*.42}" width="${W}" height="${H*.14}" fill="#1e88e5" opacity=".75"/>
+    <ellipse cx="${W*.82}" cy="${H*.1}" rx="${W*.13}" ry="${H*.13}" fill="#fff176" opacity=".92"/>
+    <rect x="0" y="${H*.56}" width="${W}" height="${H*.44}" fill="#f5e6c8"/>
+    <ellipse cx="${W*.18}" cy="${H*.62}" rx="${W*.2}" ry="${H*.07}" fill="#f5d6a0"/>
+    <ellipse cx="${W*.75}" cy="${H*.72}" rx="${W*.22}" ry="${H*.07}" fill="#f0c080" opacity=".7"/>
+    <rect x="${W*.56}" y="${H*.5}" width="${W*.28}" height="${H*.04}" rx="3" fill="#ef9a9a"/>`}},
+  {id:'lluvia',label:'Lluvia',icon:'🌧️',desc:'Outfit para un día lluvioso. Impermeable y con estilo.',
+   hints:['Impermeable','Botas de lluvia','Paraguas','Colores oscuros'],
+   scene(W,H){return`
+    <rect width="${W}" height="${H}" fill="#dce3e8"/>
+    <rect width="${W}" height="${H*.65}" fill="#b0bec5"/>
+    <rect x="0" y="${H*.63}" width="${W}" height="${H*.37}" fill="#90a4ae"/>
+    ${[.08,.22,.36,.5,.64,.78,.92].map((x,i)=>`<line x1="${W*x}" y1="0" x2="${W*(x-.04)}" y2="${H*.55}" stroke="#78909c" stroke-width="1.2" opacity=".5"/>`).join('')}
+    <rect x="${W*.08}" y="${H*.28}" width="${W*.36}" height="${H*.38}" rx="5" fill="#78909c" opacity=".45"/>
+    <rect x="${W*.56}" y="${H*.22}" width="${W*.32}" height="${H*.44}" rx="5" fill="#78909c" opacity=".4"/>
+    <text x="${W*.82}" y="${H*.18}" font-size="40" text-anchor="middle">☂️</text>`}},
+  {id:'invierno',label:'Invierno',icon:'❄️',desc:'Abrígate con estilo. Capas, lana y accesorios de frío.',
+   hints:['Abrigo grueso','Bufanda','Botas de caña','Gorro'],
+   scene(W,H){return`
+    <rect width="${W}" height="${H}" fill="#e8f4f8"/>
+    <rect width="${W}" height="${H*.62}" fill="#b3e5fc"/>
+    <rect x="0" y="${H*.6}" width="${W}" height="${H*.4}" fill="#ececec"/>
+    <ellipse cx="${W*.18}" cy="${H*.58}" rx="${W*.14}" ry="${H*.1}" fill="#fff" opacity=".9"/>
+    <ellipse cx="${W*.5}" cy="${H*.52}" rx="${W*.18}" ry="${H*.1}" fill="#fff" opacity=".8"/>
+    <ellipse cx="${W*.82}" cy="${H*.55}" rx="${W*.12}" ry="${H*.09}" fill="#fff" opacity=".9"/>
+    ${[.12,.3,.5,.68,.85].map((x,i)=>`<text x="${W*x}" y="${H*[.14,.08,.18,.12,.1][i]}" font-size="${[14,12,16,13,15][i]}">❄️</text>`).join('')}
+    <rect x="${W*.22}" y="${H*.52}" width="${W*.56}" height="${H*.1}" rx="8" fill="#bbdefb" opacity=".5"/>`}},
+  {id:'primavera',label:'Primavera',icon:'🌸',desc:'Flores, colores frescos y outfits livianos. ¡Todo florece!',
+   hints:['Vestido floral','Colores pastel','Sandalias','Cartera pequeña'],
+   scene(W,H){return`
+    <rect width="${W}" height="${H}" fill="#f9fff5"/>
+    <rect x="0" y="${H*.6}" width="${W}" height="${H*.4}" fill="#c8e6c9"/>
+    <rect x="0" y="${H*.55}" width="${W}" height="${H*.07}" fill="#81c784"/>
+    <circle cx="${W*.08}" cy="${H*.48}" r="${W*.16}" fill="#a5d6a7"/>
+    <circle cx="${W*.88}" cy="${H*.42}" r="${W*.18}" fill="#c8e6c9"/>
+    <circle cx="${W*.72}" cy="${H*.5}" r="${W*.12}" fill="#a5d6a7"/>
+    <circle cx="${W*.5}" cy="${H*.12}" r="${W*.12}" fill="#fff9c4" opacity=".9"/>
+    <circle cx="${W*.5}" cy="${H*.12}" r="${W*.08}" fill="#ffee58" opacity=".65"/>
+    ${[.14,.3,.54,.74,.88].map((x,i)=>`<text x="${W*x}" y="${H*[.61,.57,.6,.64,.58][i]}" font-size="${[20,16,18,16,20][i]}">${['🌸','🌺','🌼','🌸','🌷'][i]}</text>`).join('')}`}},
+  {id:'otoño',label:'Otoño',icon:'🍂',desc:'Hojas que caen y colores cálidos. Capas y texturas otoñales.',
+   hints:['Campera de cuero','Tonos tierra','Botas altas','Accesorios marrón'],
+   scene(W,H){return`
+    <rect width="${W}" height="${H}" fill="#fff8f0"/>
+    <rect x="0" y="${H*.55}" width="${W}" height="${H*.45}" fill="#d7ccc8"/>
+    <circle cx="${W*.18}" cy="${H*.42}" r="${W*.2}" fill="#a1887f"/>
+    <circle cx="${W*.12}" cy="${H*.36}" r="${W*.15}" fill="#795548"/>
+    <circle cx="${W*.76}" cy="${H*.4}" r="${W*.22}" fill="#8d6e63"/>
+    <circle cx="${W*.88}" cy="${H*.33}" r="${W*.16}" fill="#6d4c41"/>
+    <circle cx="${W*.5}" cy="${H*.1}" r="${W*.1}" fill="#ffb300" opacity=".75"/>
+    ${[.14,.33,.54,.72,.88].map((x,i)=>`<text x="${W*x}" y="${H*[.57,.54,.59,.55,.6][i]}" font-size="${[18,16,20,16,18][i]}">${['🍂','🍁','🍂','🍁','🍂'][i]}</text>`).join('')}`}},
+  {id:'sol',label:'Día soleado',icon:'☀️',desc:'Outfit fresco y alegre para un día de sol.',
+   hints:['Colores vivos','Lentes de sol','Sandalias','Top liviano'],
+   scene(W,H){return`
+    <rect width="${W}" height="${H}" fill="#fff9e6"/>
+    <rect width="${W}" height="${H*.55}" fill="#87ceeb"/>
+    <circle cx="${W*.5}" cy="${H*.22}" r="${W*.2}" fill="#ffe082" opacity=".95"/>
+    <circle cx="${W*.5}" cy="${H*.22}" r="${W*.15}" fill="#ffca28"/>
+    ${Array.from({length:12},(_,i)=>{const a=i*30,r=W*.25,cx=W*.5,cy=H*.22;return`<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a*Math.PI/180)*r}" y2="${cy+Math.sin(a*Math.PI/180)*r*0.7}" stroke="#ffe082" stroke-width="5" stroke-linecap="round" opacity=".7"/>`}).join('')}
+    <rect x="0" y="${H*.55}" width="${W}" height="${H*.45}" fill="#e8f5e9"/>
+    <rect x="0" y="${H*.52}" width="${W}" height="${H*.06}" fill="#66bb6a" opacity=".7"/>`}},
+  {id:'vacaciones',label:'Vacaciones',icon:'✈️',desc:'Lista para viajar! Look cómodo y con estilo para el aeropuerto.',
+   hints:['Ropa cómoda','Mochila','Zapatillas','Accesorios prácticos'],
+   scene(W,H){return`
+    <rect width="${W}" height="${H}" fill="#e8f4f8"/>
+    <rect width="${W}" height="${H*.55}" fill="#b3e5fc"/>
+    <ellipse cx="${W*.5}" cy="${H*.2}" rx="${W*.35}" ry="${H*.15}" fill="#fff" opacity=".7"/>
+    <ellipse cx="${W*.2}" cy="${H*.12}" rx="${W*.18}" ry="${H*.08}" fill="#fff" opacity=".6"/>
+    <ellipse cx="${W*.78}" cy="${H*.28}" rx="${W*.2}" ry="${H*.09}" fill="#fff" opacity=".6"/>
+    <rect x="0" y="${H*.55}" width="${W}" height="${H*.45}" fill="#e0e0e0"/>
+    <text x="${W*.5}" y="${H*.35}" text-anchor="middle" font-size="48" dominant-baseline="middle">✈️</text>
+    <rect x="${W*.15}" y="${H*.68}" width="${W*.7}" height="${H*.04}" rx="2" fill="#bdbdbd"/>
+    <rect x="0" y="${H*.72}" width="${W}" height="${H*.03}" fill="#9e9e9e"/>`}},
+];
+
+const SKIN=['#FDDBB4','#F5C28B','#E8A870','#C87941','#8D5524','#4A2F1A'];
+const HAIR_COLORS=['#2c1a0a','#6b3a2a','#b5651d','#f0c060','#e8e8e8','#ff6b9d','#9b59b6','#3498db','#2ecc71','#e74c3c','#ff8c00','#00ced1'];
+const EYE_COLORS=['#4a3728','#1a6b2f','#1a3d6b','#8b6914','#2c2c2c','#7b2d8b','#1a7a8a'];
+const CLOTH_COLORS=['#e91e63','#9c27b0','#3f51b5','#2196f3','#00bcd4','#4caf50','#ff9800','#f44336','#ffffff','#212121','#795548','#607d8b','#ff80ab','#ea80fc','#ffeb3b','#009688'];
+
+const HAIR_STYLES=[
+  {id:'short',label:'Corto'},{id:'medium',label:'Medio'},{id:'long',label:'Largo'},
+  {id:'twin',label:'Colitas'},{id:'bun',label:'Moño'},{id:'curly',label:'Rizado'},
+];
+const TOPS=[
+  {id:'none',icon:'✕',label:'Ninguno'},{id:'tshirt',icon:'👕',label:'Remera'},
+  {id:'blouse',icon:'👚',label:'Blusa'},{id:'suit',icon:'🧥',label:'Saco'},
+  {id:'dress',icon:'👗',label:'Vestido'},{id:'swimtop',icon:'👙',label:'Traje baño'},
+];
+const BOTTOMS=[
+  {id:'none',icon:'✕',label:'Ninguno'},{id:'pants',icon:'👖',label:'Pantalón'},
+  {id:'skirt',icon:'🩱',label:'Falda'},{id:'shorts',icon:'🩲',label:'Shorts'},
+  {id:'swimbottom',icon:'👙',label:'Bikini'},
+];
+const OUTERWEAR=[
+  {id:'none',icon:'✕',label:'Ninguno'},{id:'jacket',icon:'🧥',label:'Campera'},
+  {id:'coat',icon:'🥼',label:'Abrigo'},{id:'raincoat',icon:'🌂',label:'Imperm.'},
+  {id:'hoodie',icon:'👕',label:'Hoodie'},
+];
+const SHOES=[
+  {id:'none',icon:'✕',label:'Ninguno'},{id:'heels',icon:'👠',label:'Tacos'},
+  {id:'sneakers',icon:'👟',label:'Zapatillas'},{id:'boots',icon:'👢',label:'Botas'},
+  {id:'sandals',icon:'🩴',label:'Sandalias'},{id:'rainboots',icon:'🥾',label:'Lluvia'},
+];
+const ACCESSORIES=[
+  {id:'glasses',icon:'👓',label:'Anteojos'},{id:'sunglasses',icon:'🕶️',label:'Sol'},
+  {id:'necklace',icon:'📿',label:'Collar'},{id:'earrings',icon:'💎',label:'Aros'},
+  {id:'bag',icon:'👜',label:'Cartera'},{id:'backpack',icon:'🎒',label:'Mochila'},
+  {id:'hairband',icon:'🎀',label:'Vincha'},{id:'hat',icon:'🎩',label:'Sombrero'},
+  {id:'beachhat',icon:'👒',label:'S.Playa'},{id:'umbrella',icon:'☂️',label:'Paraguas'},
+];
+
+// ── STATE ──
+let occ=OCCASIONS[0];
+let S={
+  skin:'#FDDBB4',hairColor:'#2c1a0a',hairStyle:'long',eyeColor:'#4a3728',
+  top:'dress',topColor:'#e91e63',
+  bottom:'none',bottomColor:'#9c27b0',
+  outer:'none',outerColor:'#212121',
+  shoes:'heels',shoesColor:'#212121',
+  accessories:[],
+};
+
+// ── OCCASION ──
+function pickOcc(){return OCCASIONS[Math.floor(Math.random()*OCCASIONS.length)]}
+function showMission(){
+  document.getElementById('mission-screen').style.display='flex';
+  document.getElementById('m-icon').textContent=occ.icon;
+  document.getElementById('m-title').textContent=occ.label;
+  document.getElementById('m-desc').textContent=occ.desc;
+  document.getElementById('m-hints').innerHTML=occ.hints.map(h=>`<span class="hint">${h}</span>`).join('');
+}
+function shuffleOcc(){occ=pickOcc();showMission()}
+function startGame(){
+  document.getElementById('mission-screen').style.display='none';
+  document.getElementById('h-icon').textContent=occ.icon;
+  document.getElementById('h-occ').textContent=occ.label;
+  drawScene();drawDoll();updateLookList();
+}
+function goMission(){
+  document.getElementById('result-overlay').classList.remove('show');
+  occ=pickOcc();showMission();
+}
+function closeResult(){document.getElementById('result-overlay').classList.remove('show')}
+
+// ── SCENE ──
+function drawScene(){
+  const el=document.getElementById('scene-svg');
+  el.innerHTML=occ.scene(600,520);
+}
+
+// ── DOLL SVG ──
+function dollSVG(){
+  const skin=S.skin,hair=S.hairColor,eye=S.eyeColor;
+  const hs=S.hairStyle;
+
+  // Hair layers
+  let hBack='',hFront='',hExtra='';
+  if(hs==='short'){
+    hBack=`<ellipse cx="110" cy="90" rx="42" ry="30" fill="${hair}"/>`;
+    hFront=`<path d="M68 90 Q74 52 110 48 Q146 52 152 90 Q140 70 110 68 Q80 70 68 90Z" fill="${hair}"/>`;
+  } else if(hs==='medium'){
+    hBack=`<path d="M68 90 Q62 145 70 175 Q110 192 150 175 Q158 145 152 90 Q140 65 110 63 Q80 65 68 90Z" fill="${hair}"/>`;
+    hFront=`<path d="M68 90 Q74 52 110 48 Q146 52 152 90 Q140 68 110 66 Q80 68 68 90Z" fill="${hair}"/>`;
+  } else if(hs==='long'){
+    hBack=`<path d="M68 90 Q56 175 62 255 Q80 275 110 278 Q140 275 158 255 Q164 175 152 90 Q140 65 110 63 Q80 65 68 90Z" fill="${hair}"/>`;
+    hFront=`<path d="M68 90 Q74 52 110 48 Q146 52 152 90 Q140 68 110 66 Q80 68 68 90Z" fill="${hair}"/>`;
+  } else if(hs==='twin'){
+    hBack=`<ellipse cx="110" cy="90" rx="42" ry="28" fill="${hair}"/>`;
+    hFront=`<path d="M68 90 Q74 52 110 48 Q146 52 152 90 Q140 68 110 66 Q80 68 68 90Z" fill="${hair}"/>`;
+    hExtra=`<path d="M60 102 Q44 125 48 152 Q54 168 68 162 Q76 158 72 138 Q66 118 68 102Z" fill="${hair}"/>
+    <path d="M160 102 Q176 125 172 152 Q166 168 152 162 Q144 158 148 138 Q154 118 152 102Z" fill="${hair}"/>
+    <ellipse cx="60" cy="100" rx="12" ry="10" fill="${hair}"/>
+    <ellipse cx="160" cy="100" rx="12" ry="10" fill="${hair}"/>`;
+  } else if(hs==='bun'){
+    hBack=`<ellipse cx="110" cy="90" rx="40" ry="26" fill="${hair}"/>`;
+    hFront=`<path d="M70 90 Q76 52 110 48 Q144 52 150 90 Q138 68 110 66 Q82 68 70 90Z" fill="${hair}"/>`;
+    hExtra=`<circle cx="110" cy="55" r="22" fill="${hair}"/><circle cx="110" cy="55" r="13" fill="${hair}" opacity=".65"/>
+    <ellipse cx="97" cy="52" rx="8" ry="5" fill="${hair}" opacity=".45"/>`;
+  } else if(hs==='curly'){
+    hBack=`<ellipse cx="110" cy="90" rx="48" ry="32" fill="${hair}"/>`;
+    hFront=`<path d="M62 90 Q68 50 110 46 Q152 50 158 90 Q144 65 110 63 Q76 65 62 90Z" fill="${hair}"/>`;
+    hExtra=`<circle cx="64" cy="105" r="14" fill="${hair}"/><circle cx="58" cy="128" r="13" fill="${hair}"/>
+    <circle cx="156" cy="105" r="14" fill="${hair}"/><circle cx="162" cy="128" r="13" fill="${hair}"/>
+    <circle cx="68" cy="150" r="11" fill="${hair}"/><circle cx="152" cy="150" r="11" fill="${hair}"/>`;
+  }
+
+  // Top clothing
+  const tc=S.topColor;
+  let topSvg='';
+  if(S.top==='tshirt') topSvg=`
+    <path d="M74 208 L64 190 L88 180 L110 186 L132 180 L156 190 L146 208 L140 280 L80 280Z" fill="${tc}"/>
+    <path d="M64 190 L44 202 L50 220 L74 208Z" fill="${tc}"/>
+    <path d="M156 190 L176 202 L170 220 L146 208Z" fill="${tc}"/>`;
+  else if(S.top==='blouse') topSvg=`
+    <path d="M74 208 L62 188 L88 176 L110 182 L132 176 L158 188 L146 208 L140 285 L80 285Z" fill="${tc}"/>
+    <path d="M62 188 L40 206 L48 226 L74 208Z" fill="${tc}"/>
+    <path d="M158 188 L180 206 L172 226 L146 208Z" fill="${tc}"/>
+    <rect x="107" y="182" width="6" height="34" rx="2" fill="${tc}" opacity=".35"/>`;
+  else if(S.top==='suit') topSvg=`
+    <path d="M74 208 L62 186 L88 174 L110 180 L132 174 L158 186 L146 208 L140 288 L80 288Z" fill="${tc}"/>
+    <path d="M62 186 L38 206 L46 228 L74 208Z" fill="${tc}"/>
+    <path d="M158 186 L182 206 L174 228 L146 208Z" fill="${tc}"/>
+    <path d="M96 178 L110 218 L124 178" fill="${skin}" stroke="${tc}" stroke-width="1.5"/>
+    <rect x="100" y="218" width="20" height="3" rx="1.5" fill="${tc}" opacity=".5"/>`;
+  else if(S.top==='dress') topSvg=`
+    <path d="M76 202 L66 184 L90 174 L110 180 L130 174 L154 184 L144 202 L160 335 L60 335Z" fill="${tc}"/>
+    <path d="M66 184 L44 200 L52 220 L76 202Z" fill="${tc}"/>
+    <path d="M154 184 L176 200 L168 220 L144 202Z" fill="${tc}"/>
+    <path d="M88 180 Q110 196 132 180" fill="none" stroke="${tc}" stroke-width="2" opacity=".4"/>`;
+  else if(S.top==='swimtop') topSvg=`
+    <path d="M84 208 L80 192 L94 184 L110 188 L126 184 L140 192 L136 208Z" fill="${tc}"/>
+    <line x1="110" y1="184" x2="110" y2="208" stroke="${tc}" stroke-width="3.5" opacity=".45"/>
+    <path d="M80 192 L60 196 L64 210 L84 208Z" fill="${tc}" opacity=".7"/>
+    <path d="M140 192 L160 196 L156 210 L136 208Z" fill="${tc}" opacity=".7"/>`;
+
+  // Bottom
+  const bc=S.bottomColor;
+  let bottomSvg='';
+  if(S.top!=='dress'){
+    if(S.bottom==='pants') bottomSvg=`<path d="M78 280 L74 340 L98 340 L110 304 L122 340 L146 340 L142 280Z" fill="${bc}"/>`;
+    else if(S.bottom==='skirt') bottomSvg=`<path d="M78 278 L60 340 L160 340 L142 278Z" fill="${bc}"/>`;
+    else if(S.bottom==='shorts') bottomSvg=`<path d="M80 278 L76 316 L98 316 L110 300 L122 316 L144 316 L140 278Z" fill="${bc}"/>`;
+    else if(S.bottom==='swimbottom') bottomSvg=`<path d="M86 278 L82 308 L98 308 L110 292 L122 308 L138 308 L134 278Z" fill="${bc}"/>`;
+  }
+
+  // Outerwear
+  const oc=S.outerColor;
+  let outerSvg='';
+  if(S.outer==='jacket') outerSvg=`
+    <path d="M72 210 L60 188 L84 176 L72 210Z" fill="${oc}" opacity=".88"/>
+    <path d="M148 210 L160 188 L136 176 L148 210Z" fill="${oc}" opacity=".88"/>
+    <path d="M72 210 L60 188 L86 175 L110 182 L134 175 L160 188 L148 210" fill="none" stroke="${oc}" stroke-width="4"/>
+    <path d="M60 188 L38 208 L46 228 L72 210Z" fill="${oc}" opacity=".88"/>
+    <path d="M160 188 L182 208 L174 228 L148 210Z" fill="${oc}" opacity=".88"/>`;
+  else if(S.outer==='coat') outerSvg=`
+    <path d="M70 210 L58 188 L84 174 L110 180 L136 174 L162 188 L150 210 L154 340 L66 340Z" fill="${oc}" opacity=".72"/>
+    <path d="M58 188 L34 210 L42 232 L70 210Z" fill="${oc}" opacity=".72"/>
+    <path d="M162 188 L186 210 L178 232 L150 210Z" fill="${oc}" opacity=".72"/>
+    <line x1="110" y1="180" x2="110" y2="340" stroke="${oc}" stroke-width="2" opacity=".35"/>`;
+  else if(S.outer==='raincoat') outerSvg=`
+    <path d="M70 210 L58 188 L84 174 L110 180 L136 174 L162 188 L150 210 L154 320 L66 320Z" fill="${oc}" opacity=".78"/>
+    <path d="M58 188 L34 210 L42 232 L70 210Z" fill="${oc}" opacity=".78"/>
+    <path d="M162 188 L186 210 L178 232 L150 210Z" fill="${oc}" opacity=".78"/>`;
+  else if(S.outer==='hoodie') outerSvg=`
+    <path d="M74 208 L62 186 L88 174 L110 180 L132 174 L158 186 L146 208 L142 285 L78 285Z" fill="${oc}" opacity=".82"/>
+    <path d="M62 186 L40 206 L48 224 L74 208Z" fill="${oc}" opacity=".82"/>
+    <path d="M158 186 L180 206 L172 224 L146 208Z" fill="${oc}" opacity=".82"/>
+    <ellipse cx="110" cy="175" rx="16" ry="11" fill="${oc}" opacity=".6"/>`;
+
+  // Shoes
+  const sc=S.shoesColor;
+  let shoesSvg='';
+  const shoeY=S.top==='dress'?335:S.bottom==='pants'?340:S.bottom==='skirt'||S.bottom==='shorts'?316:300;
+  if(S.shoes==='heels') shoesSvg=`
+    <ellipse cx="90" cy="${shoeY+14}" rx="16" ry="7" fill="${sc}"/>
+    <rect x="88" y="${shoeY}" width="5" height="13" rx="2.5" fill="${sc}"/>
+    <ellipse cx="130" cy="${shoeY+14}" rx="16" ry="7" fill="${sc}"/>
+    <rect x="128" y="${shoeY}" width="5" height="13" rx="2.5" fill="${sc}"/>`;
+  else if(S.shoes==='sneakers') shoesSvg=`
+    <path d="M74 ${shoeY+4} Q90 ${shoeY-2} 106 ${shoeY+4} L108 ${shoeY+14} Q90 ${shoeY+18} 74 ${shoeY+14}Z" fill="${sc}"/>
+    <path d="M114 ${shoeY+4} Q130 ${shoeY-2} 146 ${shoeY+4} L146 ${shoeY+14} Q130 ${shoeY+18} 114 ${shoeY+14}Z" fill="${sc}"/>
+    <path d="M76 ${shoeY+6} Q90 ${shoeY+2} 104 ${shoeY+6}" fill="none" stroke="white" stroke-width="1.5" opacity=".5"/>
+    <path d="M116 ${shoeY+6} Q130 ${shoeY+2} 144 ${shoeY+6}" fill="none" stroke="white" stroke-width="1.5" opacity=".5"/>`;
+  else if(S.shoes==='boots') shoesSvg=`
+    <path d="M76 ${shoeY-30} L76 ${shoeY+14} Q90 ${shoeY+20} 106 ${shoeY+14} L106 ${shoeY-30}Z" fill="${sc}"/>
+    <path d="M114 ${shoeY-30} L114 ${shoeY+14} Q128 ${shoeY+20} 144 ${shoeY+14} L144 ${shoeY-30}Z" fill="${sc}"/>`;
+  else if(S.shoes==='sandals') shoesSvg=`
+    <path d="M76 ${shoeY+8} L104 ${shoeY+8} L104 ${shoeY+16} L76 ${shoeY+16}Z" fill="${sc}"/>
+    <line x1="86" y1="${shoeY}" x2="86" y2="${shoeY+8}" stroke="${sc}" stroke-width="3.5"/>
+    <line x1="96" y1="${shoeY+2}" x2="96" y2="${shoeY+8}" stroke="${sc}" stroke-width="3.5"/>
+    <path d="M116 ${shoeY+8} L144 ${shoeY+8} L144 ${shoeY+16} L116 ${shoeY+16}Z" fill="${sc}"/>
+    <line x1="126" y1="${shoeY}" x2="126" y2="${shoeY+8}" stroke="${sc}" stroke-width="3.5"/>
+    <line x1="136" y1="${shoeY+2}" x2="136" y2="${shoeY+8}" stroke="${sc}" stroke-width="3.5"/>`;
+  else if(S.shoes==='rainboots') shoesSvg=`
+    <path d="M76 ${shoeY-40} L76 ${shoeY+16} Q90 ${shoeY+22} 106 ${shoeY+16} L106 ${shoeY-40}Z" fill="${sc}"/>
+    <path d="M114 ${shoeY-40} L114 ${shoeY+16} Q128 ${shoeY+22} 144 ${shoeY+16} L144 ${shoeY-40}Z" fill="${sc}"/>
+    <line x1="78" y1="${shoeY-15}" x2="104" y2="${shoeY-15}" stroke="${sc}" stroke-width="2" opacity=".4"/>
+    <line x1="116" y1="${shoeY-15}" x2="142" y2="${shoeY-15}" stroke="${sc}" stroke-width="2" opacity=".4"/>`;
+
+  // Accessories
+  const acc=S.accessories;
+  let accSvg='';
+  if(acc.includes('glasses')) accSvg+=`
+    <rect x="84" y="108" width="20" height="14" rx="6" fill="none" stroke="#444" stroke-width="2"/>
+    <rect x="114" y="108" width="20" height="14" rx="6" fill="none" stroke="#444" stroke-width="2"/>
+    <line x1="104" y1="115" x2="114" y2="115" stroke="#444" stroke-width="1.5"/>
+    <line x1="68" y1="114" x2="84" y2="114" stroke="#444" stroke-width="1.5"/>
+    <line x1="134" y1="114" x2="150" y2="114" stroke="#444" stroke-width="1.5"/>`;
+  if(acc.includes('sunglasses')) accSvg+=`
+    <rect x="82" y="106" width="24" height="15" rx="7" fill="#1a1a2e" opacity=".85"/>
+    <rect x="114" y="106" width="24" height="15" rx="7" fill="#1a1a2e" opacity=".85"/>
+    <rect x="84" y="108" width="20" height="11" rx="5" fill="#2d3a70" opacity=".5"/>
+    <rect x="116" y="108" width="20" height="11" rx="5" fill="#2d3a70" opacity=".5"/>
+    <line x1="106" y1="113" x2="114" y2="113" stroke="#555" stroke-width="1.5"/>
+    <line x1="66" y1="113" x2="82" y2="113" stroke="#555" stroke-width="1.5"/>
+    <line x1="138" y1="113" x2="154" y2="113" stroke="#555" stroke-width="1.5"/>`;
+  if(acc.includes('necklace')) accSvg+=`
+    <path d="M88 172 Q110 185 132 172" fill="none" stroke="#f0c060" stroke-width="2.5"/>
+    <circle cx="110" cy="185" r="5" fill="#f0c060"/>
+    <circle cx="110" cy="185" r="2.5" fill="#ffe082"/>`;
+  if(acc.includes('earrings')) accSvg+=`
+    <circle cx="70" cy="128" r="6" fill="#f0c060"/>
+    <circle cx="70" cy="136" r="4" fill="#ffe082"/>
+    <line x1="70" y1="134" x2="70" y2="140" stroke="#f0c060" stroke-width="1.5"/>
+    <circle cx="150" cy="128" r="6" fill="#f0c060"/>
+    <circle cx="150" cy="136" r="4" fill="#ffe082"/>
+    <line x1="150" y1="134" x2="150" y2="140" stroke="#f0c060" stroke-width="1.5"/>`;
+  if(acc.includes('bag')) accSvg+=`
+    <rect x="158" y="226" width="36" height="42" rx="7" fill="#e91e63"/>
+    <path d="M165 226 Q168 212 176 210 Q186 210 190 226" fill="none" stroke="#c2185b" stroke-width="2.5"/>
+    <rect x="160" y="244" width="32" height="2" rx="1" fill="#c2185b" opacity=".5"/>
+    <circle cx="176" cy="242" r="3" fill="#fff" opacity=".5"/>`;
+  if(acc.includes('backpack')) accSvg+=`
+    <rect x="160" y="186" width="40" height="58" rx="8" fill="#3f51b5"/>
+    <rect x="164" y="194" width="32" height="22" rx="4" fill="#303f9f"/>
+    <rect x="164" y="220" width="32" height="18" rx="4" fill="#3949ab"/>
+    <line x1="168" y1="244" x2="168" y2="260" stroke="#3f51b5" stroke-width="4"/>
+    <line x1="186" y1="244" x2="186" y2="260" stroke="#3f51b5" stroke-width="4"/>
+    <circle cx="180" cy="229" r="4" fill="#7986cb"/>`;
+  if(acc.includes('hairband')) accSvg+=`
+    <path d="M68 95 Q110 78 152 95" fill="none" stroke="#e91e63" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="110" cy="79" r="8" fill="#e91e63"/>
+    <circle cx="106" cy="76" r="4" fill="#f06292"/>
+    <circle cx="114" cy="76" r="4" fill="#f06292"/>`;
+  if(acc.includes('hat')) accSvg+=`
+    <ellipse cx="110" cy="72" rx="52" ry="10" fill="#3a2040"/>
+    <path d="M72 72 L76 34 L144 34 L148 72" fill="#3a2040"/>
+    <rect x="72" y="64" width="76" height="8" rx="2" fill="#4a3050"/>
+    <line x1="76" y1="34" x2="144" y2="34" stroke="#5a4060" stroke-width="2"/>`;
+  if(acc.includes('beachhat')) accSvg+=`
+    <ellipse cx="110" cy="72" rx="58" ry="12" fill="#f9a825"/>
+    <ellipse cx="110" cy="64" rx="34" ry="22" fill="#f9a825"/>
+    <ellipse cx="110" cy="64" rx="30" ry="18" fill="#fbc02d"/>
+    <ellipse cx="110" cy="72" rx="58" ry="6" fill="#e65100" opacity=".3"/>`;
+  if(acc.includes('umbrella')) accSvg+=`
+    <line x1="178" y1="174" x2="178" y2="318" stroke="#78909c" stroke-width="3.5"/>
+    <path d="M132 174 Q178 134 224 174 Q212 177 178 177 Q144 177 132 174Z" fill="#64b5f6"/>
+    <line x1="178" y1="315" x2="172" y2="325" stroke="#78909c" stroke-width="3.5" stroke-linecap="round"/>`;
+
+  // Skin areas (legs)
+  const legY=S.top==='dress'?335:S.bottom==='none'?278:
+    S.bottom==='pants'?340:S.bottom==='skirt'?315:S.bottom==='shorts'?316:308;
+
+  return`
+  ${hBack}${hExtra}
+  <!-- legs -->
+  <rect x="90" y="${legY}" width="18" height="32" rx="9" fill="${skin}"/>
+  <rect x="112" y="${legY}" width="18" height="32" rx="9" fill="${skin}"/>
+  ${shoesSvg}
+  ${bottomSvg}
+  ${topSvg}
+  ${outerSvg}
+  <!-- arms -->
+  <ellipse cx="70" cy="210" rx="11" ry="30" fill="${skin}" transform="rotate(-9 70 210)"/>
+  <ellipse cx="150" cy="210" rx="11" ry="30" fill="${skin}" transform="rotate(9 150 210)"/>
+  <!-- neck -->
+  <rect x="102" y="162" width="16" height="22" rx="6" fill="${skin}"/>
+  <!-- torso base (show for swimwear) -->
+  ${S.top==='swimtop'?`<ellipse cx="110" cy="200" rx="30" ry="36" fill="${skin}"/>`:''}
+  <!-- head -->
+  <ellipse cx="110" cy="96" rx="42" ry="46" fill="${skin}"/>
+  <!-- ears -->
+  <ellipse cx="68" cy="104" rx="8" ry="12" fill="${skin}"/>
+  <ellipse cx="152" cy="104" rx="8" ry="12" fill="${skin}"/>
+  <!-- eyes whites -->
+  <ellipse cx="96" cy="98" rx="9" ry="10" fill="white"/>
+  <ellipse cx="124" cy="98" rx="9" ry="10" fill="white"/>
+  <!-- iris -->
+  <ellipse cx="96" cy="100" rx="6" ry="7" fill="${eye}"/>
+  <ellipse cx="124" cy="100" rx="6" ry="7" fill="${eye}"/>
+  <!-- pupils -->
+  <ellipse cx="97" cy="99" rx="3" ry="3.5" fill="#111"/>
+  <ellipse cx="125" cy="99" rx="3" ry="3.5" fill="#111"/>
+  <!-- shine -->
+  <circle cx="99" cy="97" r="2" fill="white"/>
+  <circle cx="127" cy="97" r="2" fill="white"/>
+  <!-- eyelashes -->
+  <path d="M87 90 Q96 84 105 90" fill="none" stroke="${hair}" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M115 90 Q124 84 133 90" fill="none" stroke="${hair}" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- eyebrows -->
+  <path d="M88 86 Q96 80 104 86" fill="none" stroke="${hair}" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M116 86 Q124 80 132 86" fill="none" stroke="${hair}" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- nose -->
+  <path d="M107 110 Q110 116 113 110" fill="none" stroke="${skin==='#FDDBB4'?'#e0956a':'#8b5e3c'}" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- mouth -->
+  <path d="M96 126 Q110 136 124 126" fill="none" stroke="#e07070" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="103" cy="127" rx="4" ry="2" fill="#ffb3b3" opacity=".35"/>
+  <ellipse cx="117" cy="127" rx="4" ry="2" fill="#ffb3b3" opacity=".35"/>
+  <!-- blush -->
+  <ellipse cx="82" cy="116" rx="12" ry="7" fill="#ffb3b3" opacity=".35"/>
+  <ellipse cx="138" cy="116" rx="12" ry="7" fill="#ffb3b3" opacity=".35"/>
+  ${hFront}
+  ${accSvg}`;
+}
+
+function drawDoll(){
+  document.getElementById('doll-svg').innerHTML=dollSVG();
+}
+
+// ── LOOK LIST ──
+function updateLookList(){
+  const items=[];
+  if(S.top!=='none') items.push({icon:TOPS.find(t=>t.id===S.top)?.icon,label:TOPS.find(t=>t.id===S.top)?.label,color:S.topColor});
+  if(S.bottom!=='none'&&S.top!=='dress') items.push({icon:BOTTOMS.find(t=>t.id===S.bottom)?.icon,label:BOTTOMS.find(t=>t.id===S.bottom)?.label,color:S.bottomColor});
+  if(S.outer!=='none') items.push({icon:OUTERWEAR.find(t=>t.id===S.outer)?.icon,label:OUTERWEAR.find(t=>t.id===S.outer)?.label,color:S.outerColor});
+  if(S.shoes!=='none') items.push({icon:SHOES.find(t=>t.id===S.shoes)?.icon,label:SHOES.find(t=>t.id===S.shoes)?.label,color:S.shoesColor});
+  S.accessories.forEach(a=>{const ax=ACCESSORIES.find(x=>x.id===a);if(ax)items.push({icon:ax.icon,label:ax.label,color:'#e91e63'})});
+  document.getElementById('look-list').innerHTML=items.map(it=>`
+    <div class="look-item">
+      <div class="look-dot" style="background:${it.color}"></div>
+      <span>${it.icon} ${it.label}</span>
+    </div>`).join('')||'<span style="color:var(--muted);font-size:11px">¡Empieza a vestir!</span>';
+}
+
+// ── SCORE ──
+function score(){
+  const id=occ.id,good=[],bad=[];
+  if(['playa','sol'].includes(id)){
+    if(S.top==='swimtop'||S.bottom==='swimbottom') good.push('Traje de baño ✓');
+    if(S.shoes==='sandals') good.push('Sandalias ✓');
+    if(S.accessories.includes('sunglasses')) good.push('Lentes de sol ✓');
+    if(S.accessories.includes('beachhat')) good.push('Sombrero playero ✓');
+    if(S.outer==='coat') bad.push('Abrigo en la playa 😅');
+    if(S.shoes==='rainboots') bad.push('Botas de lluvia en la playa 😅');
+  }
+  if(id==='trabajo'){
+    if(['suit','blouse'].includes(S.top)) good.push('Look profesional ✓');
+    if(S.shoes==='heels') good.push('Tacones elegantes ✓');
+    if(S.accessories.includes('bag')) good.push('Cartera ✓');
+    if(S.top==='swimtop') bad.push('Traje de baño en la oficina 😬');
+    if(S.shoes==='sandals') bad.push('Sandalias en la oficina 🤔');
+  }
+  if(id==='lluvia'){
+    if(S.outer==='raincoat') good.push('Impermeable ✓');
+    if(S.shoes==='rainboots') good.push('Botas de lluvia ✓');
+    if(S.accessories.includes('umbrella')) good.push('Paraguas ✓');
+    if(S.outer==='none') bad.push('Sin abrigo con lluvia 💧');
+  }
+  if(id==='invierno'){
+    if(['coat','jacket'].includes(S.outer)) good.push('Abrigada ✓');
+    if(S.shoes==='boots') good.push('Botas de invierno ✓');
+    if(S.accessories.includes('hat')) good.push('Sombrero de invierno ✓');
+    if(S.top==='swimtop') bad.push('¡Hace frío! 🥶');
+    if(S.outer==='none') bad.push('Sin abrigo en invierno 🥶');
+  }
+  if(id==='casamiento'){
+    if(S.top==='dress') good.push('Vestido elegante ✓');
+    if(S.shoes==='heels') good.push('Tacos de gala ✓');
+    if(S.accessories.includes('necklace')) good.push('Joya elegante ✓');
+    if(S.accessories.includes('earrings')) good.push('Aros ✓');
+    if(S.top==='swimtop') bad.push('No es boda 😬');
+  }
+  if(id==='cumpleanos'){
+    if(S.top==='dress') good.push('Vestido de fiesta ✓');
+    if(S.accessories.includes('earrings')) good.push('Aros festivos ✓');
+    if(S.accessories.length>=2) good.push('Muchos accesorios ✓');
+  }
+  if(id==='primavera'){
+    if(S.top==='dress') good.push('Vestido floral ✓');
+    if(S.shoes==='sandals') good.push('Sandalias primaverales ✓');
+    if(S.outer==='coat') bad.push('Abrigo pesado en primavera');
+  }
+  if(id==='otoño'){
+    if(['jacket','coat'].includes(S.outer)) good.push('Campera otoñal ✓');
+    if(S.shoes==='boots') good.push('Botas altas ✓');
+    if(S.top==='swimtop') bad.push('Hace fresco 🍂');
+  }
+  if(id==='vacaciones'){
+    if(S.accessories.includes('backpack')) good.push('Mochila lista ✓');
+    if(S.shoes==='sneakers') good.push('Zapatillas cómodas ✓');
+    if(S.top==='swimtop') bad.push('El aeropuerto no es la playa 😅');
+  }
+  if(id==='sol'){
+    if(S.accessories.includes('sunglasses')) good.push('Lentes de sol ✓');
+    if(['tshirt','blouse','dress'].includes(S.top)) good.push('Top liviano ✓');
+    if(S.outer==='coat') bad.push('Abrigo con este sol 😅');
+  }
+  const stars=bad.length===0?3:bad.length===1?2:1;
+  return{good,bad,stars};
+}
+
+function finalize(){
+  const sc=score();
+  const msgs=['¡El look necesita ajustes!','¡Buen intento!','¡Look perfecto para la ocasión!'];
+  document.getElementById('r-stars')='⭐'.repeat(sc.stars)+'☆'.repeat(3-sc.stars);
+  document.getElementById('r-stars').textContent='⭐'.repeat(sc.stars)+'☆'.repeat(3-sc.stars);
+  document.getElementById('r-title').textContent=msgs[sc.stars-1];
+  document.getElementById('r-desc').textContent=`Tu outfit para: ${occ.label}`;
+  document.getElementById('r-chips').innerHTML=
+    sc.good.map(g=>`<span class="chip good">${g}</span>`).join('')+
+    sc.bad.map(b=>`<span class="chip bad">${b}</span>`).join('');
+  document.getElementById('result-overlay').classList.add('show');
+}
+
+// ── BUILD PANELS ──
+function buildColorRow(id,colors,field){
+  document.getElementById(id).innerHTML=colors.map(c=>`
+    <div class="swatch${S[field]===c?' active':''}" style="background:${c}" title="${c}"
+      onclick="setF('${field}','${c}')"></div>`).join('');
+}
+function buildIconRow(id,items,field){
+  document.getElementById(id).innerHTML=items.map(it=>`
+    <div class="icon-btn${S[field]===it.id?' active':''}" title="${it.label}" onclick="setF('${field}','${it.id}')">
+      ${it.icon}
+    </div>`).join('');
+}
+function buildStyleRow(id,items,field){
+  document.getElementById(id).innerHTML=items.map(it=>`
+    <button class="style-btn${S[field]===it.id?' active':''}" onclick="setF('${field}','${it.id}')">${it.label}</button>`).join('');
+}
+function buildAccRow(){
+  document.getElementById('acc-row').innerHTML=ACCESSORIES.map(a=>`
+    <div class="icon-btn${S.accessories.includes(a.id)?' active':''}" title="${a.label}"
+      onclick="toggleAcc('${a.id}')">${a.icon}</div>`).join('');
+}
+function rebuildAll(){
+  buildColorRow('skin-row',SKIN,'skin');
+  buildColorRow('haircolor-row',HAIR_COLORS,'hairColor');
+  buildStyleRow('hairstyle-row',HAIR_STYLES,'hairStyle');
+  buildColorRow('eye-row',EYE_COLORS,'eyeColor');
+  buildIconRow('top-row',TOPS,'top');
+  buildColorRow('topcolor-row',CLOTH_COLORS,'topColor');
+  buildIconRow('bottom-row',BOTTOMS,'bottom');
+  buildColorRow('bottomcolor-row',CLOTH_COLORS,'bottomColor');
+  buildIconRow('outer-row',OUTERWEAR,'outer');
+  buildColorRow('outercolor-row',CLOTH_COLORS,'outerColor');
+  buildIconRow('shoes-row',SHOES,'shoes');
+  buildColorRow('shoescolor-row',CLOTH_COLORS,'shoesColor');
+  buildAccRow();
+}
+
+window.setF=function(field,val){
+  S[field]=val;
+  rebuildAll();drawDoll();updateLookList();
+};
+window.toggleAcc=function(id){
+  S.accessories=S.accessories.includes(id)?S.accessories.filter(a=>a!==id):[...S.accessories,id];
+  rebuildAll();drawDoll();updateLookList();
+};
+window.startGame=startGame;
+window.shuffleOcc=shuffleOcc;
+window.goMission=goMission;
+window.finalize=finalize;
+window.closeResult=closeResult;
+
+// INIT
+occ=pickOcc();
+showMission();
+rebuildAll();
+drawScene();
+drawDoll();
+updateLookList();
+</script>
+</body>
+</html>
